@@ -160,7 +160,6 @@ async def precheckout_callback(update: Update, context: ContextTypes.DEFAULT_TYP
 
 async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Оплата прошла успешно. Спасибо!")
-    # Можно уведомить тебя
     await context.bot.send_message(
         chat_id=OWNER_CHAT_ID,
         text=f"💰 Новая оплата от {update.effective_user.full_name} (@{update.effective_user.username})"
