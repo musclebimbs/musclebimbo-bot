@@ -36,7 +36,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     if query.data == "feedback":
         await query.message.reply_text(
-            "1. Как тебя зовут? (можно пропустить, напиши «-»)",
+            "1. Имя/тг (по желанию, опрос анонимный)",
             reply_markup=ReplyKeyboardRemove()
         )
         return NAME
@@ -52,11 +52,11 @@ async def why(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     keyboard = [
         ["Похудеть", "Набрать мышечную массу"],
         ["Научиться есть", "Боли / травмы"],
-        ["«Делай что хочешь»", "Внедрить спорт в жизнь"],
+        ["«Делай что хочешь»", "Внедрить спорт в повседневную жизнь"],
         ["Другое"]
     ]
     await update.message.reply_text(
-        "3. Какой был запрос?\n\nМожно выбрать несколько вариантов (просто напиши через запятую) или нажми кнопки.\nЕсли «Другое» — напиши свой вариант текстом.",
+        "3. Какой был запрос?\n(можно выбрать несколько вариантов или указать свой)",
         reply_markup=ReplyKeyboardMarkup(keyboard, one_time_keyboard=True, resize_keyboard=True)
     )
     return GOALS
@@ -82,7 +82,7 @@ async def liked(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 
 async def disliked(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["disliked"] = update.message.text
-    await update.message.reply_text("7. Если присматривалась — что останавливало? (можно «-»)")
+    await update.message.reply_text("7. Если ведение взяла не сразу, а сначала присматривалась, что смутило?")
     return STOPPED
 
 async def stopped(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
@@ -93,7 +93,7 @@ async def stopped(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
         ["Muscle Bimbo Club", "Свой вариант"]
     ]
     await update.message.reply_text(
-        "8. Какой у нас был формат работы?\n\nМожно выбрать несколько или написать свой вариант.",
+        "8. Какой у нас был формат работы?",
         reply_markup=ReplyKeyboardMarkup(keyboard, one_time_keyboard=True, resize_keyboard=True)
     )
     return FORMAT
@@ -109,15 +109,15 @@ async def wishes(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 
     message = (
         f"📝 Новый отзыв\n\n"
-        f"👤 Имя: {data.get('name', '—')}\n\n"
-        f"1. Почему выбрал(а):\n{data.get('why', '—')}\n\n"
-        f"2. Запрос:\n{data.get('goals', '—')}\n\n"
-        f"3. Оценка: {data.get('rating', '—')}/10\n\n"
-        f"4. Что понравилось:\n{data.get('liked', '—')}\n\n"
-        f"5. Что не понравилось:\n{data.get('disliked', '—')}\n\n"
-        f"6. Что останавливало:\n{data.get('stopped', '—')}\n\n"
-        f"7. Формат работы:\n{data.get('format', '—')}\n\n"
-        f"8. Пожелания:\n{data.get('wishes', '—')}"
+        f"1. Имя/тг: {data.get('name', '—')}\n\n"
+        f"2. Почему выбрал(а):\n{data.get('why', '—')}\n\n"
+        f"3. Запрос:\n{data.get('goals', '—')}\n\n"
+        f"4. Оценка: {data.get('rating', '—')}/10\n\n"
+        f"5. Что понравилось:\n{data.get('liked', '—')}\n\n"
+        f"6. Что не понравилось:\n{data.get('disliked', '—')}\n\n"
+        f"7. Что смутило:\n{data.get('stopped', '—')}\n\n"
+        f"8. Формат работы:\n{data.get('format', '—')}\n\n"
+        f"9. Пожелания:\n{data.get('wishes', '—')}"
     )
 
     await context.bot.send_message(chat_id=OWNER_CHAT_ID, text=message)
