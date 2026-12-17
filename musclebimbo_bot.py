@@ -36,7 +36,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     if query.data == "feedback":
         await query.message.reply_text(
-            "Как тебя зовут? (можно пропустить, напиши «-»)",
+            "1. Как тебя зовут? (можно пропустить, напиши «-»)",
             reply_markup=ReplyKeyboardRemove()
         )
         return NAME
@@ -44,7 +44,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
 # ================== ОПРОС ==================
 async def name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["name"] = update.message.text
-    await update.message.reply_text("Почему ты выбрал(а) меня как тренера?")
+    await update.message.reply_text("2. Почему ты выбрал(а) меня как тренера?")
     return WHY
 
 async def why(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
@@ -56,7 +56,7 @@ async def why(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
         ["Другое"]
     ]
     await update.message.reply_text(
-        "Какой был запрос?",
+        "3. Какой был запрос?\n\nМожно выбрать несколько вариантов (просто напиши через запятую) или нажми кнопки.\nЕсли «Другое» — напиши свой вариант текстом.",
         reply_markup=ReplyKeyboardMarkup(keyboard, one_time_keyboard=True, resize_keyboard=True)
     )
     return GOALS
@@ -65,24 +65,24 @@ async def goals(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["goals"] = update.message.text
     keyboard = [[str(i)] for i in range(1, 11)]
     await update.message.reply_text(
-        "От 1 до 10, как оценишь мою работу?",
+        "4. От 1 до 10, как оценишь мою работу?",
         reply_markup=ReplyKeyboardMarkup(keyboard, one_time_keyboard=True, resize_keyboard=True)
     )
     return RATING
 
 async def rating(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["rating"] = update.message.text
-    await update.message.reply_text("Что понравилось в работе?", reply_markup=ReplyKeyboardRemove())
+    await update.message.reply_text("5. Что понравилось в работе?", reply_markup=ReplyKeyboardRemove())
     return LIKED
 
 async def liked(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["liked"] = update.message.text
-    await update.message.reply_text("Что не понравилось?")
+    await update.message.reply_text("6. Что не понравилось?")
     return DISLIKED
 
 async def disliked(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["disliked"] = update.message.text
-    await update.message.reply_text("Если присматривалась — что останавливало? (можно «-»)")
+    await update.message.reply_text("7. Если присматривалась — что останавливало? (можно «-»)")
     return STOPPED
 
 async def stopped(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
@@ -93,14 +93,14 @@ async def stopped(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
         ["Muscle Bimbo Club", "Свой вариант"]
     ]
     await update.message.reply_text(
-        "Какой у нас был формат работы?",
+        "8. Какой у нас был формат работы?\n\nМожно выбрать несколько или написать свой вариант.",
         reply_markup=ReplyKeyboardMarkup(keyboard, one_time_keyboard=True, resize_keyboard=True)
     )
     return FORMAT
 
 async def format_work(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     context.user_data["format"] = update.message.text
-    await update.message.reply_text("Любые пожелания, мысли, претензии", reply_markup=ReplyKeyboardRemove())
+    await update.message.reply_text("9. Любые пожелания, мысли, претензии", reply_markup=ReplyKeyboardRemove())
     return WISHES
 
 async def wishes(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
