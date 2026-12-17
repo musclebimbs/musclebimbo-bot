@@ -1,19 +1,13 @@
 import logging
-from telegram import Update, ReplyKeyboardMarkup, ReplyKeyboardRemove, InlineKeyboardButton, InlineKeyboardMarkup, LabeledPrice
+from telegram import Update, ReplyKeyboardMarkup, ReplyKeyboardRemove, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     Application, CommandHandler, MessageHandler, filters,
-    ContextTypes, ConversationHandler, CallbackQueryHandler, PreCheckoutQueryHandler
+    ContextTypes, ConversationHandler, CallbackQueryHandler
 )
 
 # ================== НАСТРОЙКИ ==================
 BOT_TOKEN = "9299874686:AAE7EsjKrKyCn12i6ay6Ux4gjOOsLz3CkOw"
 OWNER_CHAT_ID = 184123770
-
-# Для оплаты (замени на свои данные провайдера)
-PROVIDER_TOKEN = "YOUR_PROVIDER_TOKEN"  # Токен от ЮKassa / Stripe и т.д.
-PAYMENT_TITLE = "Онлайн-ведение"
-PAYMENT_DESCRIPTION = "Индивидуальное ведение"
-PAYMENT_PRICE = 10000  # в рублях (для ЮKassa обычно в копейках * 100)
 
 # Состояния опроса
 NAME, WHY, GOALS, RATING, LIKED, DISLIKED, STOPPED, FORMAT, WISHES = range(9)
@@ -24,8 +18,7 @@ logger = logging.getLogger(__name__)
 # ================== МЕНЮ ==================
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     keyboard = [
-        [InlineKeyboardButton("📝 Обратная связь", callback_data="feedback")],
-        [InlineKeyboardButton("💳 Оплатить ведение", callback_data="pay")]
+        [InlineKeyboardButton("📝 Обратная связь", callback_data="feedback")]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
     
@@ -47,9 +40,6 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             reply_markup=ReplyKeyboardRemove()
         )
         return NAME
-    elif query.data == "pay":
-        await send_invoice(update, context)
-        return ConversationHandler.END
 
 # ================== ОПРОС ==================
 async def name(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
@@ -138,33 +128,6 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     await update.message.reply_text("Опрос отменён.", reply_markup=ReplyKeyboardRemove())
     return ConversationHandler.END
 
-# ================== ОПЛАТА ==================
-async def send_invoice(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    chat_id = update.effective_chat.id
-    prices = [LabeledPrice("Онлайн-ведение", PAYMENT_PRICE * 100)]  # в копейках
-
-    await context.bot.send_invoice(
-        chat_id=chat_id,
-        title=PAYMENT_TITLE,
-        description=PAYMENT_DESCRIPTION,
-        payload="payment-payload",
-        provider_token=PROVIDER_TOKEN,
-        currency="RUB",
-        prices=prices,
-        start_parameter="pay"
-    )
-
-async def precheckout_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    query = update.pre_checkout_query
-    await query.answer(ok=True)
-
-async def successful_payment(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Оплата прошла успешно. Спасибо!")
-    await context.bot.send_message(
-        chat_id=OWNER_CHAT_ID,
-        text=f"💰 Новая оплата от {update.effective_user.full_name} (@{update.effective_user.username})"
-    )
-
 # ================== ЗАПУСК ==================
 def main():
     application = Application.builder().token(BOT_TOKEN).build()
@@ -172,7 +135,7 @@ def main():
     conv_handler = ConversationHandler(
         entry_points=[
             CommandHandler("start", start),
-            CallbackQueryHandler(button_handler, pattern="^(feedback|pay)$")
+            CallbackQueryHandler(button_handler, pattern="^feedback$")
         ],
         states={
             NAME: [MessageHandler(filters.TEXT & ~filters.COMMAND, name)],
@@ -189,9 +152,6 @@ def main():
     )
 
     application.add_handler(conv_handler)
-    application.add_handler(PreCheckoutQueryHandler(precheckout_callback))
-    application.add_handler(MessageHandler(filters.SUCCESSFUL_PAYMENT, successful_payment))
-
     application.run_polling()
 
 if __name__ == "__main__":
